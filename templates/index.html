@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pollution Prediction</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-text">
+        <span class="badge">ML Powered</span>
+        <h1>Pollution Prediction</h1>
+        <p>
+          Enter pollutant values to estimate Air Quality Index (AQI) and
+          see how clean the air is likely to be.
+        </p>
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-value">6+</span>
+            <span class="stat-label">Pollutants</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">4</span>
+            <span class="stat-label">AQI Levels</span>
+          </div>
+          <div class="stat">
+            <span class="stat-value">Fast</span>
+            <span class="stat-label">Instant Result</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>Enter Your Readings</h2>
+      <p class="section-note">
+        Provide pollutant values in µg/m³ (or the same units used in your dataset).
+      </p>
+
+      <form action="/predict" method="POST" class="form-grid">
+        {% for col in feature_cols %}
+          <label for="{{ col }}">{{ display_names[col] }}</label>
+          <input type="number" step="any" name="{{ col }}" id="{{ col }}" required />
+        {% endfor %}
+
+        <button type="submit">Predict AQI</button>
+      </form>
+    </section>
+
+    <section class="info-grid">
+      <div class="info-card">
+        <h3>How It Works</h3>
+        <p>
+          The model learns patterns from historical pollution data and predicts
+          AQI from the pollutants you enter.
+        </p>
+      </div>
+      <div class="info-card">
+        <h3>Why AQI Matters</h3>
+        <p>
+          AQI summarizes air quality in a single number to help you understand
+          health impacts quickly.
+        </p>
+      </div>
+      <div class="info-card">
+        <h3>Use It Responsibly</h3>
+        <p>
+          This is an educational demo. For official guidance, use your local
+          air quality authority.
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Built with Python, Flask, and scikit-learn.</p>
+    </footer>
+  </div>
+</body>
+</html>

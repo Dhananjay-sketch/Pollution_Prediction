@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prediction Result</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <header class="hero compact">
+      <div class="hero-text">
+        <span class="badge">Prediction</span>
+        <h1>Your AQI Result</h1>
+        <p>Here is the estimated air quality based on your inputs.</p>
+      </div>
+    </header>
+
+    <section class="card">
+      {% if error %}
+        <p class="error">{{ error }}</p>
+      {% else %}
+        <div class="result-grid">
+          <div class="result-card">
+            <span class="result-label">Predicted AQI</span>
+            <span class="result-value">{{ prediction }}</span>
+          </div>
+          <div class="result-card">
+            <span class="result-label">Category</span>
+            <span class="result-value">{{ category }}</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <h2>AQI Comparison</h2>
+          <p class="section-note">
+            Normal air quality is shown at AQI 50 for quick visual comparison.
+          </p>
+          <canvas id="aqiChart" height="140"></canvas>
+        </div>
+        <div class="chart-wrap">
+          <h2>Pollutant Levels Comparison</h2>
+          <p class="section-note">
+            Normal baseline values are shown alongside your input values.
+          </p>
+          <canvas id="pollutantChart" height="180"></canvas>
+        </div>
+        <p class="section-note">
+          Lower AQI indicates cleaner air. Use this as a learning tool, not official advice.
+        </p>
+      {% endif %}
+
+      <a class="btn" href="/">Go Back</a>
+    </section>
+  </div>
+
+  {% if not error %}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      const predictedAQI = {{ prediction }};
+      const normalAQI = 50;
+
+      const ctx = document.getElementById("aqiChart").getContext("2d");
+      new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Normal AQI (50)", "Your AQI"],
+          datasets: [{
+            label: "AQI Value",
+            data: [normalAQI, predictedAQI],
+            backgroundColor: ["#94a3b8", "#14b8a6"],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: "AQI" }
+            }
+          }
+        }
+      });
+    </script>
+    <script>
+      const pollutantLabels = [
+        {% for col in feature_cols %}"{{ display_names[col] }}"{% if not loop.last %}, {% endif %}{% endfor %}
+      ];
+      const normalValues = [
+        {% for col in feature_cols %}{{ normal_levels[col] }}{% if not loop.last %}, {% endif %}{% endfor %}
+      ];
+      const userValues = [
+        {% for col in feature_cols %}{{ input_values[col] }}{% if not loop.last %}, {% endif %}{% endfor %}
+      ];
+
+      const ctx2 = document.getElementById("pollutantChart").getContext("2d");
+      new Chart(ctx2, {
+        type: "bar",
+        data: {
+          labels: pollutantLabels,
+          datasets: [
+            {
+              label: "Normal",
+              data: normalValues,
+              backgroundColor: "#cbd5f5",
+              borderRadius: 6
+            },
+            {
+              label: "Your Input",
+              data: userValues,
+              backgroundColor: "#14b8a6",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: "top" }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: "Concentration" }
+            }
+          }
+        }
+      });
+    </script>
+  {% endif %}
+</body>
+</html>
